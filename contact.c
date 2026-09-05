@@ -1,6 +1,8 @@
 #include "contact.h"
-#include<stdio.h>
-#include<ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+#include <string.h>
 
 
 void clear_buffer()
@@ -160,16 +162,16 @@ int read_email(char temp_email[],int size,AddressBook *create,int editIndex)
 
 void listContacts(AddressBook *addresslist)
 {
-    printf("-----------------------------------------------");
-    printf("\n|%5s|%20s |%12s| |%30s|\n", "Sr.no","Name", "Phone", "Email");
-    printf("-----------------------------------------------");
+    printf("----------------------------------------------------------------------------");
+    printf("\n|%-5s|%-20.20s |%-12.20s| |%-30.30s|\n", "Sr.no","Name", "Phone", "Email");
+    printf("-----------------------------------------------------------------------------\n");
 
     for(int i = 0; i < addresslist->contactCount; i++)
     {
-        printf("|%5.4d| |%20.20s| |%12.12s| |%30.30s|\n", i + 1, addresslist->contacts[i].name, addresslist->contacts[i].phone, addresslist->contacts[i].email);
+        printf("|%-5d|%-20.20s |%-12.20s| |%-30.30s|\n", i + 1, addresslist->contacts[i].name, addresslist->contacts[i].phone, addresslist->contacts[i].email);
     }
 
-    printf("-----------------------------------------------");
+    printf("----------------------------------------------------------------------------");
 }
 
 void createContact(AddressBook *create)
@@ -284,10 +286,9 @@ int search_disp(AddressBook *book,char string[],int size,int op,int matchIndex[]
 {
     int found = 0;
 
-    printf("-----------------------------------------------\n");
-    printf("|%5s|%20s|%12s|%30s|\n",
-           "Sr.no", "Name", "Phone", "Email");
-    printf("-----------------------------------------------\n");
+    printf("-------------------------------------------------------------------------\n");
+    printf("|%-5.5s|%-20.20s|%-12.12s|%-30.30s|\n","Sr.no", "Name", "Phone", "Email");
+    printf("-------------------------------------------------------------------------\n");
 
     for (int i = 0; i < book->contactCount; i++)
     {
@@ -311,7 +312,7 @@ int search_disp(AddressBook *book,char string[],int size,int op,int matchIndex[]
 
         if (match)
         {
-            printf("|%5d|%20.20s|%12.12s|%30.30s|\n",
+            printf("|%-5d|%-20.20s|%-12.12s|%-30.30s|\n",
                    i + 1,
                    book->contacts[i].name,
                    book->contacts[i].phone,
@@ -323,7 +324,7 @@ int search_disp(AddressBook *book,char string[],int size,int op,int matchIndex[]
         }
     }
 
-    printf("-----------------------------------------------\n");
+    printf("-------------------------------------------------------------------------\n");
 
     if (found == 0)
     {
@@ -567,4 +568,11 @@ void saveContactsToFile(AddressBook *addressBook)
     }
 
     fclose(fptr);
+}
+
+void saveAndExit(AddressBook *addressBook)
+{
+    saveContactsToFile(addressBook);
+    printf("Contacts saved. Exiting...\n");
+    exit(0);
 }

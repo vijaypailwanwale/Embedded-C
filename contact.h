@@ -22,7 +22,7 @@ typedef struct
     int index;
 } SearchResult;
 
-void createContact(AddressBook *addressBook,int index);
+void createContact(AddressBook *addressBook);
 void searchContact(AddressBook *addressBook);
 void editContact(AddressBook *addressBook);
 void deleteContact(AddressBook *addressBook);

@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "contact.h"
 
 int main()
@@ -21,7 +22,7 @@ int main()
         
         switch (choice) {
             case 1:
-                createContact(&addressBook,-1);
+                createContact(&addressBook);
                 break;
             case 2:
                 searchContact(&addressBook);
@@ -36,10 +37,11 @@ int main()
                 listContacts(&addressBook);
                 break;
             case 6:
-                savecontacts(&addressBook);
+                saveContactsToFile(&addressBook);
                 break;
             case 7:
-                    exit(0);
+                saveAndExit(&addressBook);
+                break;
             default:
                 printf("Invalid choice. Please try again.\n");
         }
