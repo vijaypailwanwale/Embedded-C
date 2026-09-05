@@ -3,9 +3,6 @@
 #include<ctype.h>
 
 
-//using this veriable for the crate contact function to keep track of chnace given to user to enter valid inputs
-static int chance ;
-
 void clear_buffer()
 {
     char ch;
@@ -181,9 +178,7 @@ void createContact(AddressBook *create)
     char temp_phone[20];
     char temp_email[50];
 
-    int nameValid = 0;
-    int phoneValid = 0;
-    int emailValid = 0;
+    int attempts;
 
     if (create->contactCount >= MAX_CONTACTS)
     {
@@ -191,42 +186,94 @@ void createContact(AddressBook *create)
         return;
     }
 
-    while (!nameValid)
+    // ---------------- NAME ---------------- 
+
+    attempts = 0;
+
+    while (attempts < 3)
     {
         printf("Enter name: ");
 
-        fgets(temp_name,sizeof(temp_name),stdin);
+        fgets(temp_name, sizeof(temp_name), stdin);
 
-        nameValid = read_name(temp_name,sizeof(temp_name),create,-1);
+        if (read_name(temp_name, sizeof(temp_name), create, -1))
+        {
+            break;
+        }
+
+        attempts++;
+
+        printf("Attempts remaining: %d\n", 3 - attempts);
     }
 
-    while (!phoneValid)
+    if (attempts == 3)
+    {
+        printf("Too many invalid attempts. Contact not created.\n");
+        return;
+    }
+
+
+    // ---------------- PHONE ---------------- 
+
+    attempts = 0;
+
+    while (attempts < 3)
     {
         printf("Enter phone number: ");
 
-        fgets(temp_phone,
-              sizeof(temp_phone),
-              stdin);
+        fgets(temp_phone, sizeof(temp_phone), stdin);
 
-        phoneValid = read_phone(temp_phone,sizeof(temp_phone),create,-1);
+        if (read_phone(temp_phone, sizeof(temp_phone), create, -1))
+        {
+            break;
+        }
+
+        attempts++;
+
+        printf("Attempts remaining: %d\n", 3 - attempts);
     }
 
-    while (!emailValid)
+    if (attempts == 3)
+    {
+        printf("Too many invalid attempts. Contact not created.\n");
+        return;
+    }
+
+
+    // ---------------- EMAIL ----------------
+
+    attempts = 0;
+
+    while (attempts < 3)
     {
         printf("Enter email: ");
 
-        fgets(temp_email,sizeof(temp_email),stdin);
+        fgets(temp_email, sizeof(temp_email), stdin);
 
-        emailValid = read_email(temp_email,sizeof(temp_email),create,-1);
+        if (read_email(temp_email, sizeof(temp_email), create, -1))
+        {
+            break;
+        }
+
+        attempts++;
+
+        printf("Attempts remaining: %d\n", 3 - attempts);
     }
+
+    if (attempts == 3)
+    {
+        printf("Too many invalid attempts. Contact not created.\n");
+        return;
+    }
+
+
+    //---------------- STORE CONTACT ---------------- 
 
     int index = create->contactCount;
 
-    strcpy(create->contacts[index].name,temp_name);
-
-    strcpy(create->contacts[index].phone,temp_phone);
-
-    strcpy(create->contacts[index].email,temp_email);
+    strcpy(create->contacts[index].name, temp_name);
+    strcpy(create->contacts[index].phone, temp_phone);
+    strcpy(create->contacts[index].email, temp_email);
 
     create->contactCount++;
 
@@ -440,4 +487,84 @@ void editContact(AddressBook *edit)
     strcpy(edit->contacts[selectedIndex].email,temp_email);
 
     printf("\nContact updated successfully.\n");
+}
+
+void deleteContact(AddressBook *delete)
+{
+      char name[50];
+
+    int matchIndex[MAX_CONTACTS];
+
+    printf("Enter the name to search: ");
+
+    fgets(name, sizeof(name), stdin);
+
+    name[strcspn(name, "\n")] = '\0';
+
+    int found = search_disp(delete,name,sizeof(name),1,matchIndex);
+
+    if (found == 0)
+    {
+        printf("Contact not found ");
+        return;
+    }
+
+    int selectedIndex;
+
+    // Only one result 
+
+    if (found == 1)
+    {
+        selectedIndex = matchIndex[0];
+
+        for(int i = selectedIndex; i < delete->contactCount -2 ; i++)
+        {
+            delete->contacts[i] = delete->contacts[i+1];
+        }
+    }
+}
+
+void initialize(AddressBook *addressBook)
+{
+    FILE *fptr;
+
+    fptr = fopen("contacts.txt", "r");
+
+    if (fptr == NULL)
+    {
+        addressBook->contactCount = 0;
+        return;
+    }
+
+    addressBook->contactCount = 0;
+
+  while (addressBook->contactCount < MAX_CONTACTS && fscanf(fptr, "%[^,],%[^,],%[^\n]\n",
+              addressBook->contacts[addressBook->contactCount].name,
+              addressBook->contacts[addressBook->contactCount].phone,
+              addressBook->contacts[addressBook->contactCount].email) == 3)
+{
+    addressBook->contactCount++;
+}
+
+    fclose(fptr);
+}
+
+void saveContactsToFile(AddressBook *addressBook)
+{
+    FILE *fptr;
+
+    fptr = fopen("contacts.txt", "w");
+
+    if (fptr == NULL)
+    {
+        printf("Unable to open contacts.txt\n");
+        return;
+    }
+
+    for (int i = 0; i < addressBook->contactCount; i++)
+    {
+        fprintf(fptr, "%s,%s,%s\n",addressBook->contacts[i].name,addressBook->contacts[i].phone,addressBook->contacts[i].email);
+    }
+
+    fclose(fptr);
 }
